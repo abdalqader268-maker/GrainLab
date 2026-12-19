@@ -1,0 +1,6 @@
+* text=auto eol=lf
+data/*.arff -text
+data/Citation_Request.txt -text
+*.csv text eol=crlf
+*.png binary
+*.pdf binary

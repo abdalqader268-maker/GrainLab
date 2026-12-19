@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrainLab | Rice variety classifier</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#183c33;--muted:#526960;--green:#196045;--line:#d9e1d8;--gold:#facd76}
+body{margin:0;background:#f5f6ef;color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1050px,92%);margin:auto}
+.bar,.brand,.samples,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid var(--line);padding:17px 0;background:#fff}
+.brand{font-size:24px;font-weight:700;letter-spacing:-1px;color:var(--green)}
+.offline,footer,.samples,.auto,small{font-size:13px;color:var(--muted)}
+.offline:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#46a36c;margin-right:7px}
+.tag{font-weight:700;font-size:12px;letter-spacing:2px;margin:0;color:var(--green)}
+main.wrap{padding-top:34px}
+h1,h2,h3,p{margin:0}
+h1,h3{font:normal clamp(36px,5vw,50px)/1.2 Georgia,serif;letter-spacing:-1.5px}
+h1{margin:4px 0}
+h2{font-size:20px;letter-spacing:-.5px}
+.intro{color:var(--muted);margin-bottom:24px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.card,#result{border-radius:18px;padding:26px}
+.card{background:white;border:1px solid var(--line)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;font-weight:600;border:none;background:transparent;font-size:14px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ca9133;outline-offset:2px}
+#clear{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.samples{justify-content:flex-start;flex-wrap:wrap;background:#f2f5ee;margin:20px 0;padding:12px;border-radius:12px;gap:7px}
+.samples span{margin-right:auto}
+.samples button{padding:5px 12px;border-radius:8px;background:white;border:1px solid var(--line)}
+.samples button[aria-pressed=true],.samples button:hover,#predict{background:var(--green);color:white}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{font-weight:600;font-size:14px;min-width:0}
+.field span{display:block;position:relative}
+.field input{width:100%;border:1px solid #b9cabe;border-radius:8px;padding:10px 38px 10px 12px;margin-top:5px;font-size:16px;font-weight:400;appearance:textfield}
+.field input::-webkit-inner-spin-button{appearance:none}
+.field input[readonly]{background:#f2f5ee}
+.field small{position:absolute;right:12px;top:17px;font-weight:400}
+.field:last-child{grid-column:1/-1}
+.auto{margin-top:14px}
+input[type=checkbox]{accent-color:var(--green);vertical-align:middle}
+#error{color:#9d381a;margin:12px 0;font-size:14px}
+#predict{width:100%;border-radius:10px;padding:13px 20px;font-size:16px;display:flex;justify-content:space-between}
+#predict:hover{background:#0a432f}
+#result{background:#113f34;color:white;margin-bottom:18px;min-height:220px}
+#result .tag{color:#bbddc6}
+#result h3{margin:9px 0;font-size:40px}
+#result .note{color:#e5efe8;font-size:14px}
+#result .flag{color:var(--gold)}
+.track{display:flex;overflow:hidden;height:10px;border-radius:8px;background:var(--gold);margin:20px 0 8px}
+.track div{background:#87d7ae}
+.row{font-size:14px;font-variant-numeric:tabular-nums}
+#why p,details p{margin-top:10px;font-size:14px;color:var(--muted)}
+.impact{display:grid;align-items:center;grid-template-columns:110px 1fr 53px;gap:8px;font-size:13px;margin:10px 0}
+.impact b{text-align:right;font-variant-numeric:tabular-nums}
+.axis{position:relative;height:10px;background:#f3f4ee;border-radius:5px}
+.axis:before{content:"";position:absolute;left:50%;height:16px;top:-3px;width:1px;background:#acb8af}
+.axis div{position:absolute;top:0;height:100%;border-radius:3px}
+details{margin:22px 0;padding:18px 0;border-block:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+footer{padding-bottom:30px;flex-wrap:wrap}
+a{color:inherit}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.card,#result{padding:19px}.offline{font-size:11px}#fields{gap:12px}.samples span{width:100%}.field input{padding-left:7px}.field{font-size:13px}.brand{font-size:21px}#result{scroll-margin-top:12px}}
+</style></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="34" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M17 34V16Q3 15 3 2Q18 2 19 14Q22 4 34 5Q34 17 20 18V24Q25 17 33 18Q32 29 20 29V34ZM14 28Q3 27 2 15Q14 16 14 28Z"/></svg>GrainLab</div>
+<div class="offline">Offline &nbsp; / &nbsp; No data sent</div></div></header>
+<main class="wrap">
+<p class="tag">RICE VARIETY CLASSIFIER</p>
+<h1>Inspect a grain</h1>
+<p class="intro">Use pixel measurements from one segmented grain at the training image scale.</p>
+<div class="layout">
+<section class="card">
+<div class="bar"><h2>Measurements</h2><button type="button" id="clear">Clear form</button></div>
+<div class="samples"><span>Try a sample</span><button data-example="0">A</button><button data-example="1">B</button><button data-example="2">Borderline</button></div>
+<form id="form" novalidate>
+<div id="fields"></div>
+<div class="bar auto"><label><input id="auto" type="checkbox" checked> Calculate eccentricity from axes</label></div>
+<p id="error" role="alert"></p>
+<button type="submit" id="predict">Classify grain <span>→</span></button>
+</form>
+</section>
+<div>
+<section id="result" aria-live="polite"></section>
+<section class="card" id="why"></section>
+</div></div>
+<details><summary>Measurement guide &amp; model limits</summary>
+<p>Area counts foreground pixels. Convex area counts the pixels inside the convex hull. Perimeter follows the boundary. Use the full major and minor axes of the fitted ellipse. Eccentricity equals √(1 − (minor / major)²). Extent equals area divided by bounding box area.</p>
+<p>Only use Cammeo or Osmancik specimens imaged under comparable conditions. The model cannot recognize other varieties or detect a different camera scale reliably. Scores are estimates. A high score can still be wrong. Confirm uncertain or unusual measurements manually.</p>
+<p>The model uses seven standardized measurements and logistic regression trained on 3,048 grains. Samples A, B and Borderline come from development rows 127, 2052 and 2643. They demonstrate the interface and are excluded from the test set.</p>
+</details>
+<footer>GrainLab &nbsp; / &nbsp; Educational prototype <span>Çınar &amp; Koklu · <a href="https://doi.org/10.24432/C5MW4Z">UCI Rice dataset</a> · CC BY 4.0</span></footer>
+</main>
+<script>const model = {
+  "names": [
+    "Area",
+    "Perimeter",
+    "Major_Axis_Length",
+    "Minor_Axis_Length",
+    "Eccentricity",
+    "Convex_Area",
+    "Extent"
+  ],
+  "mean": [
+    12673.86811023622,
+    454.3437772034973,
+    188.81217140037558,
+    86.34103571648986,
+    0.8868457573096896,
+    12958.785761154855,
+    0.662736752977365
+  ],
+  "scale": [
+    1723.5280966839962,
+    35.39877419827999,
+    17.381395417638835,
+    5.711912061985277,
+    0.020817080450950542,
+    1767.2254681699324,
+    0.07750091259940389
+  ],
+  "weight": [
+    -1.0234664877132678,
+    0.4161555805358634,
+    0.33463792575198,
+    -0.6785858312290329,
+    1.437361390407413,
+    4.646372692795672,
+    -0.02594074327141679
+  ],
+  "bias": -0.7459258084339767,
+  "cutoff": 0.8,
+  "examples": [
+    {
+      "row": 127,
+      "values": [
+        14655.0,
+        491.7149963378906,
+        200.1468963623047,
+        94.78046417236328,
+        0.8807644844055176,
+        15181.0,
+        0.6009103059768677
+      ]
+    },
+    {
+      "row": 2052,
+      "values": [
+        12043.0,
+        444.0580139160156,
+        179.91720581054688,
+        86.48320007324219,
+        0.8768942356109619,
+        12364.0,
+        0.69612717628479
+      ]
+    },
+    {
+      "row": 2643,
+      "values": [
+        13677.0,
+        467.24798583984375,
+        191.0117950439453,
+        91.82099151611328,
+        0.8768804669380188,
+        13901.0,
+        0.655028760433197
+      ]
+    }
+  ],
+  "low": [
+    7551.0,
+    359.1000061035156,
+    145.26446533203125,
+    59.532405853271484,
+    0.7772325873374939,
+    7723.0,
+    0.49741286039352417
+  ],
+  "high": [
+    18313.0,
+    548.4459838867188,
+    239.010498046875,
+    107.54244995117188,
+    0.9480069279670715,
+    18724.0,
+    0.8610495328903198
+  ]
+};
+// Pure prediction function. Inputs follow the exported feature order.
+function classify(x) {
+  const parts = x.map((v,i) => (v-model.mean[i])/model.scale[i]*model.weight[i]);
+  const logit = parts.reduce((a,b) => a+b, model.bias);
+  const p = 1/(1+Math.exp(-logit));
+  const outside = model.names.filter((_,i) => x[i]<model.low[i] || x[i]>model.high[i]);
+  const review = outside.length>0 || Math.max(p,1-p)<model.cutoff;
+  return {p, parts, logit, outside, review, label:p>=0.5 ? "Cammeo" : "Osmancik"};
+}
+
+const el = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll("[data-example]")];
+const names = ["Area","Perimeter","Major axis","Minor axis","Eccentricity","Convex area","Extent"];
+const units = ["px²","px","px","px","","px²",""];
+const fields = [];
+for (const i of [0,5,2,3,1,6,4]) {
+  const label = document.createElement("label");
+  label.className = "field";
+  label.innerHTML = names[i]+'<span><input type="number" step="any" required id="x'+i+
+    '" placeholder="Enter value"><small>'+units[i]+'</small></span>';
+  el("fields").append(label);
+  fields[i] = el("x"+i);
+}
+function calculate() {
+  const a = fields[2].valueAsNumber, b = fields[3].valueAsNumber;
+  fields[4].readOnly = el("auto").checked;
+  if (el("auto").checked)
+    fields[4].value = a>=b && b>0 ? Math.sqrt(1-(b/a)**2).toFixed(8) : "";
+}
+function resetOutput() {
+  el("error").textContent = "";
+  el("result").innerHTML = '<p class="tag">AWAITING INPUT</p><h3>New specimen</h3><p class="note">Complete the measurements and classify the grain to see an estimate.</p>';
+  el("why").hidden = true;
+  buttons.forEach(b => b.setAttribute("aria-pressed","false"));
+}
+function validate(x) {
+  for (const [i,v] of x.entries()) {
+    if (!Number.isFinite(v) || v<0 || (i!==4 && v===0)) return "Check the value for "+names[i].toLowerCase()+".";
+    if ([0,5].includes(i) && !Number.isSafeInteger(v)) return "Both areas must be whole pixel counts.";
+    if (v > 1e9) return "Check the units and image scale.";
+  }
+  if (x[2] < x[3]) return "The major axis must be at least as long as the minor axis.";
+  if (x[5] < x[0]) return "Convex area must be at least as large as grain area.";
+  if (x[4]>=1 || x[6]>1) return "Eccentricity must be below 1 and extent at most 1.";
+  if (Math.abs(x[4]-Math.sqrt(1-(x[3]/x[2])**2))>0.005)
+    return "Eccentricity disagrees with the axes. Check the measurements or use automatic calculation.";
+  return "";
+}
+function pct(p) {
+  return (p*100).toFixed(1)+"%";
+}
+function display() {
+  const x = fields.map(f => f.valueAsNumber);
+  const message = validate(x);
+  if (message) {
+    resetOutput();
+    el("error").textContent = message;
+    return false;
+  }
+  const {p, parts, logit, outside, review, label} = classify(x);
+  const reason = outside.length ? "Outside training range: "+outside.map(n=>names[model.names.indexOf(n)]).join(", ")+". Check the scale."
+    : review ? "Neither score reaches the "+pct(model.cutoff)+" routing threshold."
+      : "The leading score meets the "+pct(model.cutoff)+" routing threshold.";
+  el("error").textContent = "";
+  el("result").innerHTML = `<p class="tag">${review?"HOLD FOR INSPECTION":"SUGGESTED VARIETY"}</p>
+    <h3 class="${review?"flag":""}">${review?"Manual review":label}</h3>
+    <p class="note">${reason}</p><div class="track"><div style="width:${100*p}%"></div></div>
+    <div class="row"><span>Cammeo <b>${pct(p)}</b></span><span>Osmancik <b>${pct(1-p)}</b></span></div>`;
+  const max = Math.max(...parts.map(Math.abs),1e-12);
+  el("why").hidden = false;
+  el("why").innerHTML = '<h2>What shaped the score?</h2><p>Each bar shows a change in log-odds. Green points toward Cammeo and amber toward Osmancik.</p>'+
+    parts.map((v,i)=>({v,i})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).map(({v,i})=>{
+      const width = 50*Math.abs(v)/max;
+      return `<div class="impact"><span>${names[i]}</span><div class="axis"><div style="width:${width}%;left:${v<0?50-width:50}%;background:${v<0?"#ce8c28":"#398162"}"></div></div><b>${v>0?"+":""}${v.toFixed(2)}</b></div>`;
+    }).join("")+`<p>Intercept ${model.bias.toFixed(2)} &nbsp; · &nbsp; Total log-odds ${logit.toFixed(2)}</p>`;
+  return true;
+}
+function sample(i) {
+  el("auto").checked = true;
+  fields.forEach((f,j) => f.value = +model.examples[i].values[j].toFixed(6));
+  calculate();
+  resetOutput();
+  buttons[i].setAttribute("aria-pressed","true");
+  display();
+}
+buttons.forEach((b,i) => b.onclick = () => sample(i));
+el("form").oninput = () => {calculate(); resetOutput();};
+el("form").onsubmit = event => {
+  event.preventDefault();
+  if (display() && window.innerWidth<=800) el("result").scrollIntoView();
+};
+el("clear").onclick = () => {
+  fields.forEach(f => f.value = "");
+  resetOutput();
+  fields[0].focus();
+};
+sample(0);
+</script></body></html>
