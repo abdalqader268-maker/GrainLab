@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrainLab | Rice variety classifier</title>
+<style>@@STYLE@@</style></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="34" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M17 34V16Q3 15 3 2Q18 2 19 14Q22 4 34 5Q34 17 20 18V24Q25 17 33 18Q32 29 20 29V34ZM14 28Q3 27 2 15Q14 16 14 28Z"/></svg>GrainLab</div>
+<div class="offline">Offline &nbsp; / &nbsp; No data sent</div></div></header>
+<main class="wrap">
+<p class="tag">RICE VARIETY CLASSIFIER</p>
+<h1>Inspect a grain</h1>
+<p class="intro">Use pixel measurements from one segmented grain at the training image scale.</p>
+<div class="layout">
+<section class="card">
+<div class="bar"><h2>Measurements</h2><button type="button" id="clear">Clear form</button></div>
+<div class="samples"><span>Try a sample</span><button data-example="0">A</button><button data-example="1">B</button><button data-example="2">Borderline</button></div>
+<form id="form" novalidate>
+<div id="fields"></div>
+<div class="bar auto"><label><input id="auto" type="checkbox" checked> Calculate eccentricity from axes</label></div>
+<p id="error" role="alert"></p>
+<button type="submit" id="predict">Classify grain <span>→</span></button>
+</form>
+</section>
+<div>
+<section id="result" aria-live="polite"></section>
+<section class="card" id="why"></section>
+</div></div>
+<details><summary>Measurement guide &amp; model limits</summary>
+<p>Area counts foreground pixels. Convex area counts the pixels inside the convex hull. Perimeter follows the boundary. Use the full major and minor axes of the fitted ellipse. Eccentricity equals √(1 − (minor / major)²). Extent equals area divided by bounding box area.</p>
+<p>Only use Cammeo or Osmancik specimens imaged under comparable conditions. The model cannot recognize other varieties or detect a different camera scale reliably. Scores are estimates. A high score can still be wrong. Confirm uncertain or unusual measurements manually.</p>
+<p>The model uses seven standardized measurements and logistic regression trained on 3,048 grains. Samples A, B and Borderline come from development rows 127, 2052 and 2643. They demonstrate the interface and are excluded from the test set.</p>
+</details>
+<footer>GrainLab &nbsp; / &nbsp; Educational prototype <span>Çınar &amp; Koklu · <a href="https://doi.org/10.24432/C5MW4Z">UCI Rice dataset</a> · CC BY 4.0</span></footer>
+</main>
+<script>const model = @@MODEL@@;
+@@APP@@</script></body></html>
